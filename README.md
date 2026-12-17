@@ -3,7 +3,9 @@
 
 **Always watching. Always aware.**
 
-VIGIL monitors public HTTP APIs. Define a check interval and expected status, then follow uptime, latency, and incidents from one dashboard. The project runs locally against PostgreSQL. Public deployment remains gated on the [production checklist](docs/PRODUCTION_CHECKLIST.md).
+VIGIL is a full-stack API monitoring and incident management platform built with Java 21, Spring Boot, React, and PostgreSQL. It features concurrent health checks, automated incident detection and recovery, uptime analytics, JWT authentication, and email notification workflows.
+
+The project has passed automated GitHub Actions verification, including backend and frontend testing and Docker image builds. Monitoring has been validated using controlled local fixtures. Public monitoring deployment requires a verified restricted network egress configuration.
 
 ## Features
 
@@ -113,7 +115,7 @@ The December 15, 2026 regression passed **209 backend tests**, including 84 Post
 
 With a dedicated test database, run `.\mvnw.cmd "-Dtest=*Tests,*IT" clean package` from `backend/`. From `frontend/`, run `npm run test -- --no-file-parallelism`, `npm run typecheck`, `npm run lint`, and `npm run build`. The [E2E report](docs/E2E_TEST_REPORT.md) documents Playwright and its isolated database.
 
-With 60,000 historical checks and four local clients, Step 17 measured p95 at **146 ms** for check history, **640 ms** for monitor analytics, and **1.26 s** for the account dashboard. Step 19's 12-minute local stability run recorded 298 successful probes and one connection failure followed by recovery. The Docker image build, deployed egress boundary, and live provider checks remain release gates. The production profile rejects enabled probes while the egress boundary is unresolved. [Benchmark results](docs/PERFORMANCE_REPORT.md) · [Advisory findings](docs/SECURITY_AUDIT.md) · [Release gates](docs/PRODUCTION_CHECKLIST.md)
+With 60,000 historical checks and four local clients, Step 17 measured p95 at **146 ms** for check history, **640 ms** for monitor analytics, and **1.26 s** for the account dashboard. Step 19's 12-minute local stability run recorded 298 successful probes and one connection failure followed by recovery. The Docker image build has passed locally and on GitHub Actions. Deployed egress boundary verification and live provider checks remain release gates. The production profile rejects enabled probes while the egress boundary is unresolved. [Benchmark results](docs/PERFORMANCE_REPORT.md) · [Advisory findings](docs/SECURITY_AUDIT.md) · [Release gates](docs/PRODUCTION_CHECKLIST.md)
 
 ## Project documents
 
