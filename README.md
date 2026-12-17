@@ -1,4 +1,5 @@
 # VIGIL
+[![Verification](https://github.com/vivekboyina/VIGIL/actions/workflows/ci.yml/badge.svg)](https://github.com/vivekboyina/VIGIL/actions/workflows/ci.yml)
 
 **Always watching. Always aware.**
 
