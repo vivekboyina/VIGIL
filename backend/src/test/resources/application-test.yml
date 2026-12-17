@@ -1,0 +1,15 @@
+spring:
+  # This profile exercises HTTP health over H2. PostgreSQL repository tests use
+  # the full application configuration, V2 partial indexes and Hibernate validation.
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.orm.jpa.HibernateJpaAutoConfiguration
+  data:
+    jpa:
+      repositories:
+        enabled: false
+  flyway:
+    target: "1"
+  datasource:
+    url: jdbc:h2:mem:vigil_tests;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""

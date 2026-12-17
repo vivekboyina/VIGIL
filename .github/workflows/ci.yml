@@ -1,0 +1,63 @@
+name: Verification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Start a disposable PostgreSQL instance
+        run: |
+          password="$(openssl rand -hex 24)"
+          echo "::add-mask::$password"
+          docker run -d --name vigil-ci-postgres -p 127.0.0.1:5432:5432 \
+            -e POSTGRES_USER=vigil_ci -e POSTGRES_DB=vigil_db -e POSTGRES_PASSWORD="$password" postgres:17
+          for attempt in {1..30}; do
+            if docker exec vigil-ci-postgres pg_isready -h 127.0.0.1 -U vigil_ci -d vigil_db; then
+              break
+            fi
+            sleep 2
+          done
+          docker exec vigil-ci-postgres pg_isready -h 127.0.0.1 -U vigil_ci -d vigil_db
+          key="$(openssl rand -base64 32)"
+          echo "::add-mask::$key"
+          printf 'DB_HOST=127.0.0.1\nDB_PORT=5432\nDB_USER=vigil_ci\nDB_PASSWORD=%s\nJWT_SECRET=%s\n' \
+            "$password" "$key" >> "$GITHUB_ENV"
+      - name: Test and package
+        working-directory: backend
+        run: sh ./mvnw -B -ntp '-Dtest=*Tests,*IT' clean package
+      - name: Build production container
+        run: docker build -t vigil-ci ./backend
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm run test -- --no-file-parallelism
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run build -- --mode cloud
+        env:
+          VITE_API_ORIGIN: https://api.example.test

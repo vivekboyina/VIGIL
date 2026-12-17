@@ -1,0 +1,32 @@
+previews:
+  generation: 'off'
+services:
+  - type: web
+    name: vigil-api
+    runtime: docker
+    plan: 1c-2g
+    region: oregon
+    numInstances: 1
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    autoDeployTrigger: 'off'
+    healthCheckPath: /api/v1/health/db
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: production
+      - key: DB_HOST
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ALLOWED_ORIGIN
+        sync: false
+      - key: SCHEDULING_ENABLED
+        value: 'false'
+      - key: PROBE_SOCKS_PORT
+        value: '0'
+      - key: NOTIFICATIONS_MODE
+        value: 'off'

@@ -1,0 +1,17 @@
+backend/target/
+frontend/node_modules/
+frontend/dist/
+e2e/node_modules/
+e2e/__pycache__/
+e2e/runs/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
